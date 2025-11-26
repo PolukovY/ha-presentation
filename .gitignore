@@ -1,0 +1,4 @@
+# Keep only index.html
+*
+!.gitignore
+!index.html

@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Highload Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 80px 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Slide Styling */
+        .slide h1 {
+            font-size: 48px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 30px;
+            line-height: 1.2;
+        }
+
+        .slide h2 {
+            font-size: 32px;
+            font-weight: 500;
+            color: #333;
+            margin: 30px 0 20px 0;
+        }
+
+        .slide h3 {
+            font-size: 24px;
+            font-weight: 500;
+            color: #555;
+            margin: 20px 0 15px 0;
+        }
+
+        .slide p, .slide li {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .slide ul {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .slide li {
+            margin-bottom: 12px;
+        }
+
+        .slide table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .slide table th {
+            background: #f0f0f0;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid #ddd;
+        }
+
+        .slide table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        /* Accent Colors */
+        .accent-primary {
+            color: #667eea;
+        }
+
+        .accent-success {
+            color: #20c997;
+        }
+
+        .accent-danger {
+            color: #ff6b6b;
+        }
+
+        /* Title Slide */
+        .slide-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white !important;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .slide-title h1 {
+            font-size: 56px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .slide-title .subtitle {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 40px;
+        }
+
+        .slide-title .tagline {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            font-style: italic;
+        }
+
+        /* Challenge/Solution Styling */
+        .challenge-box {
+            background: #fff5f5;
+            border-left: 4px solid #ff6b6b;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .solution-box {
+            background: #f0fdf4;
+            border-left: 4px solid #20c997;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .highlight-box {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .box-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        /* Navigation */
+        .nav-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f9f9f9;
+            border-top: 1px solid #eee;
+        }
+
+        .nav-button {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .nav-button:hover {
+            background: #5568d3;
+        }
+
+        .nav-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            color: #999;
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 30px;
+                min-height: 400px;
+            }
+
+            .slide h1 {
+                font-size: 32px;
+            }
+
+            .slide h2 {
+                font-size: 24px;
+            }
+
+            .nav-footer {
+                padding: 15px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Slide 1: Title -->
+        <div class="slide active slide-title">
+            <h1>Highload Architecture</h1>
+            <div class="subtitle">Practical Patterns for Building Scalable Systems</div>
+        </div>
+
+        <!-- Slide 2: Philosophy -->
+        <div class="slide">
+            <h1>Philosophy & Approach</h1>
+            <h2>The Pareto Principle</h2>
+            <p>Share personal experience and the most common problems encountered across various projects.</p>
+            <div class="highlight-box">
+                <div class="box-title">Key Insight</div>
+                <p><strong>20% of efforts yield 80% of results</strong></p>
+                <p style="font-size: 16px; margin-bottom: 0;">Apply this principle to identify and fix the most impactful performance bottlenecks.</p>
+            </div>
+        </div>
+
+        <!-- Slide 3: Speaker -->
+        <div class="slide">
+            <h1>About the Speaker</h1>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; align-items: center;">
+                <div>
+                    <img src="https://media.licdn.com/dms/image/v2/D4D03AQH9PIOcMINhxQ/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1697261662484?e=1766016000&v=beta&t=zUSkP2aC24TvaTMpWDqhTcmKCzYUSGa7ouKFJ9iOZwY" alt="Yevgen Polukov" style="width: 200px; height: 200px; border-radius: 12px; object-fit: cover; box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3); margin-bottom: 20px;">
+                </div>
+                <div>
+                    <h2 style="margin-top: 0; margin-bottom: 10px;">Yevgen Polukov</h2>
+                    <p style="font-size: 20px; color: #667eea; margin-bottom: 30px;"><strong>Tech Lead / Solution Architect</strong></p>
+
+                    <h3 style="margin-top: 30px; margin-bottom: 15px; font-size: 18px;">Professional Experience</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div style="background: #f0f7ff; padding: 12px; border-radius: 6px; font-size: 14px; border-left: 3px solid #667eea;">SPD Technology</div>
+                        <div style="background: #f0f7ff; padding: 12px; border-radius: 6px; font-size: 14px; border-left: 3px solid #667eea;">PitchBook Data</div>
+                        <div style="background: #f0f7ff; padding: 12px; border-radius: 6px; font-size: 14px; border-left: 3px solid #667eea;">Canadian Tire</div>
+                        <div style="background: #f0f7ff; padding: 12px; border-radius: 6px; font-size: 14px; border-left: 3px solid #667eea;">Playtech</div>
+                        <div style="background: #f0f7ff; padding: 12px; border-radius: 6px; font-size: 14px; border-left: 3px solid #667eea;">Mercedes-Benz</div>
+                        <div style="background: #f0f7ff; padding: 12px; border-radius: 6px; font-size: 14px; border-left: 3px solid #667eea;">Raiffeisen Bank</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Context -->
+        <div class="slide">
+            <h1>Context: Preparing for Peak Sales</h1>
+            <h2>The Situation</h2>
+            <ul>
+                <li>Large eCommerce project with on-premise infrastructure</li>
+                <li>Limited resources for horizontal scaling</li>
+                <li>Must withstand sharp traffic spikes without adding servers</li>
+            </ul>
+            <h2>Load Sources (Concurrent Demands)</h2>
+            <ul>
+                <li>Back-office product updates</li>
+                <li>Warehouse processes (reservations, status changes)</li>
+                <li>Massive file imports/exports</li>
+                <li>Email blasts & notifications</li>
+            </ul>
+        </div>
+
+        <!-- Slide 5: Data-Scale Testing -->
+        <div class="slide">
+            <h1>Data-Scale Testing</h1>
+            <h2>The Concept</h2>
+            <p>Testing system behavior not just under traffic (RPS), but with high volumes of data in the database.</p>
+            <p>Traditional load testing only measures Requests Per Second. Data-scale testing reveals how system performance degrades as data accumulates over time.</p>
+        </div>
+
+        <!-- Slide 6: Methodology -->
+        <div class="slide">
+            <h1>Methodology (Data Scale)</h1>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px;">
+                <!-- Step 1 -->
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 24px; border-radius: 8px; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -40px; right: -40px; font-size: 100px; opacity: 0.1;">📊</div>
+                    <div style="position: relative; z-index: 1;">
+                        <div style="font-size: 28px; margin-bottom: 12px;">Step 1️⃣</div>
+                        <h3 style="color: white; margin: 0 0 12px 0; font-size: 18px;">Metrics</h3>
+                        <p style="color: rgba(255,255,255,0.9); margin: 0; font-size: 14px; line-height: 1.5;">Obtain realistic forecasts from business: SKU count, order volume, log depth.</p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 24px; border-radius: 8px; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -40px; right: -40px; font-size: 100px; opacity: 0.1;">💾</div>
+                    <div style="position: relative; z-index: 1;">
+                        <div style="font-size: 28px; margin-bottom: 12px;">Step 2️⃣</div>
+                        <h3 style="color: white; margin: 0 0 12px 0; font-size: 18px;">Generation</h3>
+                        <p style="color: rgba(255,255,255,0.9); margin: 0; font-size: 14px; line-height: 1.5;">Populate tables with data matching the forecasts (Data Scale Simulation).</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 24px; border-radius: 8px; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -40px; right: -40px; font-size: 100px; opacity: 0.1;">👤</div>
+                    <div style="position: relative; z-index: 1;">
+                        <div style="font-size: 28px; margin-bottom: 12px;">Step 3️⃣</div>
+                        <h3 style="color: white; margin: 0 0 12px 0; font-size: 18px;">Single User Test</h3>
+                        <p style="color: rgba(255,255,255,0.9); margin: 0; font-size: 14px; line-height: 1.5;">Test with one user on a "heavy" DB. <strong>90% of issues become visible immediately.</strong></p>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 24px; border-radius: 8px; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: -40px; right: -40px; font-size: 100px; opacity: 0.1;">📈</div>
+                    <div style="position: relative; z-index: 1;">
+                        <div style="font-size: 28px; margin-bottom: 12px;">Step 4️⃣</div>
+                        <h3 style="color: white; margin: 0 0 12px 0; font-size: 18px;">Monitoring</h3>
+                        <p style="color: rgba(255,255,255,0.9); margin: 0; font-size: 14px; line-height: 1.5;">Analyze Slow query log, DB execution plans, Latency vs Data size.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Measure First -->
+        <div class="slide">
+            <h1>Measure First, Then "Cure"</h1>
+            <div class="highlight-box">
+                <div class="box-title">Golden Rule</div>
+                <p><strong>"Don't guess. Don't assume. Measure."</strong></p>
+            </div>
+            <p>Before optimizing, replicate real scenarios to identify true bottlenecks.</p>
+            <h2>The Toolkit</h2>
+            <ul>
+                <li><strong>Load Testing:</strong> JMeter, Gatling (Smoke, Stress tests)</li>
+                <li><strong>Scenarios:</strong> Catalog browsing, Search, Checkout, Data Import</li>
+                <li><strong>Observability:</strong> Grafana + Prometheus (CPU, Memory, Latency)</li>
+            </ul>
+        </div>
+
+        <!-- Slide 8: Challenge #1 -->
+        <div class="slide">
+            <h1>Challenge #1: Back-office Performance</h1>
+            <div class="challenge-box">
+                <div class="box-title">Symptoms</div>
+                <ul style="margin: 0; margin-left: 20px;">
+                    <li>Order lists opened extremely slowly</li>
+                    <li>Search began to "lag" as tables grew</li>
+                    <li>Filters and sorting worked with significant delay</li>
+                </ul>
+            </div>
+            <div class="challenge-box">
+                <div class="box-title">Root Causes Identified</div>
+                <ul style="margin: 0; margin-left: 20px;">
+                    <li><code>LIKE %123%</code> triggers Full Table Scan</li>
+                    <li>Missing or ineffective indexes for partial matches</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 9: Solution #1 -->
+        <div class="slide">
+            <h1>Solution #1: Search & DB Optimization</h1>
+            <div class="solution-box">
+                <div class="box-title">🔍 GIN Indexes</div>
+                <p style="margin: 0;">Use GIN (Generalized Inverted Index) for fast text field searching.</p>
+            </div>
+            <div class="solution-box">
+                <div class="box-title">🔄 Pattern Change</div>
+                <p style="margin: 0;">Replace <code>LIKE %...%</code> with <code>LIKE '...'</code> (prefix search) to utilize B-Tree indexes.</p>
+            </div>
+            <div class="solution-box">
+                <div class="box-title">📦 Archiving</div>
+                <p style="margin: 0;">Move completed orders (80%) to <code>archived_orders</code> table to unload the "hot" dataset.</p>
+            </div>
+            <div class="solution-box">
+                <div class="box-title">🔗 Eliminate N+1</div>
+                <p style="margin: 0;">Use <code>@EntityGraph</code>, <code>JOIN FETCH</code>, or batch fetching to load related entities efficiently.</p>
+            </div>
+        </div>
+
+        <!-- Slide 10: Challenge #2 -->
+        <div class="slide">
+            <h1>Challenge #2: Heavy CSV Imports</h1>
+            <div class="challenge-box">
+                <div class="box-title">The Bottleneck</div>
+                <ul style="margin: 0; margin-left: 20px;">
+                    <li>Imports blocking the database for extended periods</li>
+                    <li>Operations took tens of minutes to complete</li>
+                    <li>Mixed entity types in a single file caused processing logic issues</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 11: Solution #2 -->
+        <div class="slide">
+            <h1>Solution #2: Optimized Import Pipeline</h1>
+            <div class="solution-box">
+                <div class="box-title">📦 Batch Mode</div>
+                <p style="margin: 0;">Enabled batch query processing to reduce round-trips to the DB.</p>
+            </div>
+            <div class="solution-box">
+                <div class="box-title">✂️ File Splitting</div>
+                <p style="margin: 0;">Large files are divided into manageable chunks for processing.</p>
+            </div>
+            <div class="solution-box">
+                <div class="box-title">⚡ Parallelism</div>
+                <p style="margin: 0;">Chunks are processed in parallel by different workers.</p>
+            </div>
+        </div>
+
+        <!-- Slide 12: Challenge #3 -->
+        <div class="slide">
+            <h1>Challenge #3: Workflow Bottlenecks</h1>
+            <h2>Task Management</h2>
+            <p>Mass deletion (<code>DELETE</code>) led to table locking and index degradation.</p>
+            <h2>Email Notifications</h2>
+            <ul>
+                <li>Synchronous email sending blocked the main business flow</li>
+                <li>API response time depended on the email provider's latency</li>
+                <li>User experience degraded during bulk operations</li>
+            </ul>
+        </div>
+
+        <!-- Slide 13: Solution #3 -->
+        <div class="slide">
+            <h1>Solution #3: Background Processing</h1>
+            <div class="solution-box">
+                <div class="box-title">🗑️ Logical Deletes</div>
+                <p style="margin: 0;">Replaced <code>DELETE</code> with Logical Delete (<code>status = deleted</code>).</p>
+                <p style="margin: 0; font-size: 16px;"><strong>Result:</strong> Reduced locking, faster operations.</p>
+            </div>
+            <div class="solution-box">
+                <div class="box-title">📮 Async Queues</div>
+                <p style="margin: 0;">Moved email sending to message queues.</p>
+                <p style="margin: 0; font-size: 16px;"><strong>Result:</strong> Sending happens asynchronously, no blocking.</p>
+            </div>
+        </div>
+
+        <!-- Slide 14: Challenge #4 -->
+        <div class="slide">
+            <h1>Challenge #4: Redundant Data Fetching</h1>
+            <h2>Database Overload</h2>
+            <p>Frequently requested data (dictionaries, configurations, product metadata) was fetched from the DB on every single request.</p>
+            <h2>Impact</h2>
+            <ul>
+                <li>❌ Unnecessary SELECT queries</li>
+                <li>❌ High index load</li>
+                <li>❌ Increased latency</li>
+            </ul>
+        </div>
+
+        <!-- Slide 15: Solution #4 -->
+        <div class="slide">
+            <h1>Solution #4: Caching Layer</h1>
+            <div class="solution-box">
+                <div class="box-title">🔴 Redis as L2 Cache</div>
+                <p style="margin: 0;">Introduced Redis as the second-level cache layer.</p>
+            </div>
+            <h2 style="margin-top: 30px;">Results</h2>
+            <ul>
+                <li>✅ Drastically reduced DB queries</li>
+                <li>✅ Instant delivery of static data</li>
+                <li>✅ Improved response times</li>
+            </ul>
+        </div>
+
+        <!-- Slide 16: Challenge #5 -->
+        <div class="slide">
+            <h1>Challenge #5: Single Point of Failure</h1>
+            <h2>Single Master + Standby Architecture</h2>
+            <p>One main database (Master) and one Standby replica, which required manual failover.</p>
+            <h2>Risks</h2>
+            <ul>
+                <li>🔴 <strong>No Load Balancing</strong> across replicas</li>
+                <li>🔴 <strong>Master Bottleneck</strong> - all load on single node</li>
+                <li>🔴 <strong>Manual Failover = Downtime</strong> - no automatic recovery</li>
+            </ul>
+        </div>
+
+        <!-- Slide 17: Solution #5 -->
+        <div class="slide">
+            <h1>Solution #5: Master / Read-Replica</h1>
+            <h2>Active Replication Architecture</h2>
+            <p>Transitioned to a Read-Replica architecture.</p>
+            <h2>Architecture</h2>
+            <ul>
+                <li><strong>Master:</strong> Handles only Writes and critical transactions</li>
+                <li><strong>Replica:</strong> Takes over "heavy" Reads (search, filters, analytics, back-office)</li>
+            </ul>
+            <div class="solution-box" style="margin-top: 30px;">
+                <div class="box-title">Result</div>
+                <p style="margin: 0;"><strong>✅ Offloaded 50-70% of load from the Master node.</strong></p>
+            </div>
+        </div>
+
+        <!-- Slide 18: Q&A -->
+        <div class="slide">
+            <div style="text-align: center;">
+                <h1 style="font-size: 56px; margin-bottom: 40px;">Q & A</h1>
+                <p style="font-size: 24px; margin-bottom: 60px;">Thank you for your attention!</p>
+            </div>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="nav-footer">
+            <button class="nav-button" id="prevBtn" onclick="changeSlide(-1)">← Previous</button>
+            <span class="slide-counter"><span id="currentSlide">1</span> / <span id="totalSlides">18</span></span>
+            <button class="nav-button" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = document.querySelectorAll('.slide').length;
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+
+            if (n > totalSlides) currentSlide = totalSlides;
+            if (n < 1) currentSlide = 1;
+
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[currentSlide - 1].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide;
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+        }
+
+        function changeSlide(n) {
+            currentSlide += n;
+            showSlide(currentSlide);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
